@@ -6,6 +6,22 @@ class Stack {
 	T* data;
 	size_t capacity;
 	size_t top_ind;
+	void reallocate(size_t new_capacity) {
+		T* new_data = new T[new_capacity];
+		try {
+			for (size_t i = 0; i < top_ind; i++) {
+				new_data[i] = data[i];
+			}
+		}
+		catch (...) {
+			delete[] new_data;
+			throw;
+		}
+		delete[] data;
+		data = new_data;
+		capacity = new_capacity;
+	}
+
 public:
 	Stack(size_t c) : capacity(c), top_ind(0) {
 		if (c == 0) {
@@ -48,7 +64,7 @@ public:
 	}
 	void push(const T& x) {
 		if (full()) {
-			throw std::out_of_range("Stack is full");
+			reallocate(capacity * 2);
 		}
 		data[top_ind++] = x;
 	}
@@ -69,5 +85,11 @@ public:
 			throw std::out_of_range("Stack is empty");
 		}
 		return data[top_ind - 1];
+	}
+
+	void reserve(size_t new_capacity) {
+		if (new_capacity > capacity) {
+			reallocate(new_capacity);
+		}
 	}
 };
